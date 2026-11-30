@@ -71,23 +71,23 @@
             namespace: "{{ ocp4_workload_osac_namespace }}"
         metering:
           echoAdapter:
-            enabled: true
+            enabled: "{{ ocp4_workload_osac_metering_echo_adapter_enabled | bool }}"
             image:
               repository: "{{ ocp4_workload_osac_metering_echo_adapter_image }}"
               tag: "{{ ocp4_workload_osac_metering_echo_adapter_tag }}"
               pullPolicy: Always
             maxEvents: "{{ ocp4_workload_osac_metering_echo_adapter_max_events | int }}"
-      _ocp4_workload_osac_m360_overrides:
+      _ocp4_workload_osac_metering_m360_overrides:
         metering:
           m360Adapter:
             enabled: true
             image:
-              repository: "{{ ocp4_workload_osac_m360_adapter_image }}"
-              tag: "{{ ocp4_workload_osac_m360_adapter_tag }}"
+              repository: "{{ ocp4_workload_osac_metering_m360_adapter_image }}"
+              tag: "{{ ocp4_workload_osac_metering_m360_adapter_tag }}"
               pullPolicy: Always
             m360:
-              apiUrl: "{{ ocp4_workload_osac_m360_api_url }}"
-              apiKeySecret: "{{ ocp4_workload_osac_m360_api_key_secret }}"
+              apiUrl: "{{ ocp4_workload_osac_metering_m360_api_url }}"
+              apiKeySecret: "{{ ocp4_workload_osac_metering_m360_api_key_secret }}"
               apiVersion: v1
       _ocp4_workload_osac_caas_overrides:
         aap:
@@ -107,7 +107,10 @@
           r_osac_instance_values.content | b64decode | from_yaml
           | combine(_ocp4_workload_osac_instance_overrides, recursive=true)
           | combine(_ocp4_workload_osac_caas_overrides if ocp4_workload_osac_bmf_enabled | bool else {}, recursive=true)
-          | combine(_ocp4_workload_osac_m360_overrides if ocp4_workload_osac_m360_enabled | bool else {}, recursive=true)
+          | combine(
+              _ocp4_workload_osac_metering_m360_overrides if ocp4_workload_osac_metering_m360_enabled | bool else {},
+              recursive=true
+            )
           | combine(
               {'ui': {'images': {'ui': 'ghcr.io/osac-project/osac-ui:' + ocp4_workload_osac_ui_image_tag}}}
               if ocp4_workload_osac_ui_image_tag | default('') | length > 0 else {},

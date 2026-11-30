@@ -38,19 +38,21 @@ ocp4_workload_osac_ui_image_tag: ""
 # ------------------------------------------------
 # Metering
 # ------------------------------------------------
+# At most one adapter can be enabled. Set both to false to disable metering adapters.
 # Echo adapter: logs usage events for debugging (test/development tool)
+ocp4_workload_osac_metering_echo_adapter_enabled: true
 ocp4_workload_osac_metering_echo_adapter_image: ghcr.io/osac-project/metering-echo-adapter
-ocp4_workload_osac_metering_echo_adapter_tag: 0.4.0-rc.1
+ocp4_workload_osac_metering_echo_adapter_tag: 0.4.0-rc.5
 ocp4_workload_osac_metering_echo_adapter_max_events: 10000
 
 # Monetize360 adapter: forwards usage events to the Monetize360 Usage API
-ocp4_workload_osac_m360_enabled: false
-ocp4_workload_osac_m360_adapter_image: ghcr.io/osac-project/metering-m360-adapter
-ocp4_workload_osac_m360_adapter_tag: sha-635f9cf
-ocp4_workload_osac_m360_api_url: https://redhat.magent-uat.com
+ocp4_workload_osac_metering_m360_enabled: false
+ocp4_workload_osac_metering_m360_adapter_image: ghcr.io/osac-project/metering-m360-adapter
+ocp4_workload_osac_metering_m360_adapter_tag: sha-635f9cf
+ocp4_workload_osac_metering_m360_api_url: https://redhat.magent-uat.com
 # Usage API key. Required when the adapter is enabled (Ansible-vault it).
-ocp4_workload_osac_m360_api_key: ""
-ocp4_workload_osac_m360_api_key_secret: m360-api-key
+ocp4_workload_osac_metering_m360_api_key: ""
+ocp4_workload_osac_metering_m360_api_key_secret: m360-api-key
 
 # ------------------------------------------------
 # OSAC Credentials

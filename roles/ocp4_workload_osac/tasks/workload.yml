@@ -1,4 +1,13 @@
 ---
+- name: Check that at most one metering adapter is enabled
+  ansible.builtin.assert:
+    that: >-
+      [ocp4_workload_osac_metering_echo_adapter_enabled | bool,
+       ocp4_workload_osac_metering_m360_enabled | bool] | select | list | length <= 1
+    fail_msg: >-
+      ocp4_workload_osac_metering_echo_adapter_enabled and ocp4_workload_osac_metering_m360_enabled
+      are mutually exclusive. Set both to false or only one to true.
+
 - name: Call setup_inventory.yml
   ansible.builtin.include_tasks: setup_inventory.yml
 

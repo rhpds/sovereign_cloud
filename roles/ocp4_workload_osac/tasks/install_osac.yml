@@ -60,12 +60,14 @@
 
 # The adapter pod mounts this Secret, so it must exist before the chart is installed.
 - name: Create the Monetize360 API key Secret
-  when: ocp4_workload_osac_m360_enabled | bool
+  when: ocp4_workload_osac_metering_m360_enabled | bool
   block:
   - name: Check that a Monetize360 API key was provided
     ansible.builtin.assert:
-      that: ocp4_workload_osac_m360_api_key | length > 0
-      fail_msg: ocp4_workload_osac_m360_api_key must be set when ocp4_workload_osac_m360_enabled is true
+      that: ocp4_workload_osac_metering_m360_api_key | length > 0
+      fail_msg: >-
+        ocp4_workload_osac_metering_m360_api_key must be set when
+        ocp4_workload_osac_metering_m360_enabled is true
 
   - name: Create the OSAC namespace
     kubernetes.core.k8s:
@@ -83,10 +85,10 @@
         apiVersion: v1
         kind: Secret
         metadata:
-          name: "{{ ocp4_workload_osac_m360_api_key_secret }}"
+          name: "{{ ocp4_workload_osac_metering_m360_api_key_secret }}"
           namespace: "{{ ocp4_workload_osac_namespace }}"
         stringData:
-          api-key: "{{ ocp4_workload_osac_m360_api_key }}"
+          api-key: "{{ ocp4_workload_osac_metering_m360_api_key }}"
     no_log: true
 
 - name: "OSAC Phase 2: Install OSAC"
