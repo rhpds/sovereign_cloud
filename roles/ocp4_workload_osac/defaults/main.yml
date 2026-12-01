@@ -2,16 +2,18 @@
 # ------------------------------------------------
 # OSAC (Open Sovereign AI Cloud) Workload
 # ------------------------------------------------
+# Release to deploy (from tags on the osac project repo)
+ocp4_workload_osac_release: "0.4.0"
 
 # Installer git repo
 ocp4_workload_osac_repo: https://github.com/osac-project/osac.git
-ocp4_workload_osac_repo_version: main
+ocp4_workload_osac_repo_version: "osac-release/v{{ ocp4_workload_osac_release }}"
 ocp4_workload_osac_installer_directory: osac/osac-installer
 
 # Installer namespace
 ocp4_workload_osac_namespace: osac
 # Profile to use. Available profiles: dev, vmaas-ci, bmaas-ci, caas-ci, full-ci
-ocp4_workload_osac_installer_profile: vmaas-ci
+ocp4_workload_osac_installer_profile: full-ci
 
 # Helm binary mirror
 ocp4_workload_osac_helm_mirror: https://mirror.openshift.com/pub/openshift-v4/clients
@@ -21,10 +23,10 @@ ocp4_workload_osac_helm_version: "3.21.2"
 ocp4_workload_osac_install_virtctl: true
 
 # BMF (Bare Metal Fulfillment) operator - requires a real bare-metal backend (BCM or Metal3)
-ocp4_workload_osac_bmf_enabled: false
+ocp4_workload_osac_bmf_enabled: true
 
 # Use LVMS if true
-ocp4_workload_osac_lvms_enabled: false
+ocp4_workload_osac_lvms_enabled: true
 # Disks to use for LVMS deviceSelector.optionalPaths. Empty = use chart defaults.
 ocp4_workload_osac_lvms_disks: []
 # ocp4_workload_osac_lvms_disks:
@@ -33,7 +35,26 @@ ocp4_workload_osac_lvms_disks: []
 
 # OSAC UI image tag (empty = use version from the repo)
 ocp4_workload_osac_ui_image_tag: ""
-# ocp4_workload_osac_ui_image_tag: main
+
+# ------------------------------------------------
+# Metering
+# ------------------------------------------------
+# At most one adapter can be enabled. Set both to false to disable metering adapters.
+# Echo adapter: logs usage events for debugging (test/development tool)
+ocp4_workload_osac_metering_echo_adapter_enabled: true
+ocp4_workload_osac_metering_echo_adapter_image: ghcr.io/osac-project/metering-echo-adapter
+ocp4_workload_osac_metering_echo_adapter_tag: "{{ ocp4_workload_osac_release }}"
+ocp4_workload_osac_metering_echo_adapter_max_events: 10000
+
+# Monetize360 adapter: forwards usage events to the Monetize360 Usage API
+# Needs an API Key for Monetize360. Probably not useful for a demo environment
+ocp4_workload_osac_metering_m360_enabled: false
+ocp4_workload_osac_metering_m360_adapter_image: ghcr.io/osac-project/metering-m360-adapter
+ocp4_workload_osac_metering_m360_adapter_tag: "{{ ocp4_workload_osac_release }}"
+ocp4_workload_osac_metering_m360_api_url: https://redhat.magent-uat.com
+# Usage API key. Required when the adapter is enabled (Ansible-vault it).
+ocp4_workload_osac_metering_m360_api_key: ""
+ocp4_workload_osac_metering_m360_api_key_secret: m360-api-key
 
 # ------------------------------------------------
 # OSAC Credentials
@@ -46,10 +67,8 @@ ocp4_workload_osac_user_password: ""
 # ------------------------------------------------
 # osac CLI
 # ------------------------------------------------
-# One of the two - TBD which one it will be for real. v0.0.93 is the second option.
-# https://github.com/osac-project/osac/releases/download/fulfillment-service%2Fv0.0.87/osac_Linux_x86_64
-# https://github.com/osac-project/osac/releases/download/v0.0.93/osac_Linux_x86_64
-ocp4_workload_osac_cli_url: https://github.com/osac-project/osac/releases/download/fulfillment-service%2Fv0.0.95/osac_Linux_x86_64
+ocp4_workload_osac_cli_url: >-
+  https://github.com/osac-project/osac/releases/download/fulfillment-service%2Fv{{ ocp4_workload_osac_release }}/osac_Linux_x86_64
 
 # ------------------------------------------------
 # Storage classes for Ceph (tenant patching)
