@@ -1,0 +1,7 @@
+---
+- name: Leave OLMv0 role aggregation disabled
+  ansible.builtin.debug:
+    msg: >-
+      OLMConfig role aggregation stays disabled.
+      Turning it back on exposes SSP and Cluster Observability through
+      namespace admin and edit, and makes the RHACS operator refuse Central.

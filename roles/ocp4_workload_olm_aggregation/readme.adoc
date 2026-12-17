@@ -1,0 +1,21 @@
+= ocp4_workload_olm_aggregation - Disable OLMv0 role aggregation
+
+CVE-2026-133354 is the OLMv0 flaw that folds operator CRD permissions into the
+namespace `admin` and `edit` roles. Upgraded clusters keep that aggregation
+until `OLMConfig.spec.features.roleAggregation.disable` is set. The same
+setting is the remediation for:
+
+- OpenShift Virtualization SSP, CVE-2026-123146, which Red Hat rejected and
+  consolidated into CVE-2026-133354 (`ssp.kubevirt.io`)
+- Cluster Observability Operator, CVE-2026-132151 (`perses.dev` and
+  `observability.openshift.io`)
+- RHACS Central staying `Tainted=UnsafeRBAC` when `platform.stackrox.io` is
+  still aggregated (RHSB-2026-022)
+
+Run it before any operator workload, again after OpenShift Virtualization,
+and again after RHACS. The later passes remove aggregation labels OLM already
+created and fail if those labels come back. A Central or SecuredCluster that
+is already tainted is deleted so the RHACS workload can create it again.
+
+KubeVirt's own `kubevirt.io:admin`, `kubevirt.io:edit`, and `kubevirt.io:view`
+roles are not OLM-managed and are left in place. Cluster-admin is unchanged.

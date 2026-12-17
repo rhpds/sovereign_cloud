@@ -1,0 +1,84 @@
+---
+- name: Read OLMConfig
+  kubernetes.core.k8s_info:
+    api_version: operators.coreos.com/v1
+    kind: OLMConfig
+    name: cluster
+  register: r_olmconfig
+
+- name: Disable OLMv0 role aggregation and keep the existing API allowlist
+  vars:
+    _current_spec: "{{ r_olmconfig.resources[0].spec | default({}, true) }}"
+    _features: "{{ _current_spec.features | default({}, true) }}"
+    _role_aggregation: "{{ _features.roleAggregation | default({}, true) }}"
+  kubernetes.core.k8s:
+    state: present
+    definition:
+      apiVersion: operators.coreos.com/v1
+      kind: OLMConfig
+      metadata:
+        name: cluster
+      spec: >-
+        {{ _current_spec | combine({
+          'features': _features | combine({
+            'roleAggregation': _role_aggregation | combine({'disable': true})
+          })
+        }, recursive=True) }}
+
+- name: Wait for the OLM informer to observe the aggregation policy
+  ansible.builtin.pause:
+    seconds: "{{ ocp4_workload_olm_aggregation_informer_wait_seconds | int }}"
+
+- name: Clear the aggregation check for this pass
+  ansible.builtin.set_fact:
+    _olm_labels_clear: false
+
+- name: Remove leftover SSP, COO, and RHACS aggregation labels
+  ansible.builtin.include_tasks: sweep.yml
+  loop: "{{ range(0, 12) | list }}"
+  loop_control:
+    label: "attempt {{ item + 1 }}"
+  when: not (_olm_labels_clear | bool)
+
+- name: Fail if SSP, COO, or RHACS roles are still aggregated
+  ansible.builtin.fail:
+    msg: >-
+      OLMv0 is still aggregating SSP, Cluster Observability, or RHACS
+      permissions into admin or edit.
+  when: not (_olm_labels_clear | bool)
+
+- name: Read Central and SecuredCluster
+  kubernetes.core.k8s_info:
+    api_version: platform.stackrox.io/v1alpha1
+    kind: "{{ item.kind }}"
+    name: "{{ item.name }}"
+    namespace: "{{ ocp4_workload_olm_aggregation_central_namespace }}"
+  loop:
+  - kind: Central
+    name: "{{ ocp4_workload_olm_aggregation_central_name }}"
+  - kind: SecuredCluster
+    name: "{{ ocp4_workload_olm_aggregation_secured_cluster_name }}"
+  register: r_rhacs_crs
+  failed_when: false
+
+- name: Delete RHACS custom resources the operator has tainted
+  kubernetes.core.k8s:
+    state: absent
+    api_version: platform.stackrox.io/v1alpha1
+    kind: "{{ item.item.kind }}"
+    name: "{{ item.item.name }}"
+    namespace: "{{ ocp4_workload_olm_aggregation_central_namespace }}"
+    wait: true
+    wait_timeout: 300
+  loop: "{{ r_rhacs_crs.results }}"
+  loop_control:
+    label: "{{ item.item.kind | default('unknown') }}"
+  when: >-
+    item.resources | default([]) | length > 0
+    and (
+      (item.resources[0].status | default({}, true)).conditions | default([])
+      | selectattr('type', 'equalto', 'Tainted')
+      | selectattr('reason', 'equalto', 'UnsafeRBAC')
+      | selectattr('status', 'equalto', 'True')
+      | list | length > 0
+    )

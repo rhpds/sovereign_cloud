@@ -1,0 +1,7 @@
+---
+ocp4_workload_olm_aggregation_central_namespace: "{{ ocp4_workload_rhacs_central_namespace | default('stackrox') }}"
+ocp4_workload_olm_aggregation_central_name: stackrox-central-services
+ocp4_workload_olm_aggregation_secured_cluster_name: stackrox-secured-cluster-services
+# Seconds to wait after OLMConfig is stored so the OLM informer sees
+# roleAggregation.disable before the RHACS CSV is created.
+ocp4_workload_olm_aggregation_informer_wait_seconds: 15

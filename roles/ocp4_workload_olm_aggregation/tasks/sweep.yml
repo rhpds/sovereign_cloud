@@ -1,0 +1,39 @@
+---
+- name: Read OLM-managed ClusterRoles
+  kubernetes.core.k8s_info:
+    api_version: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    label_selectors:
+    - olm.managed=true
+  register: r_olm_roles
+
+- name: Classify SSP, COO, and RHACS aggregation labels
+  ansible.builtin.command:
+    argv:
+    - python3
+    - "{{ role_path }}/files/unsafe_olm_roles.py"
+    stdin: "{{ r_olm_roles.resources | default([]) | to_json }}"
+  register: r_unsafe_labels
+  changed_when: false
+
+- name: Record whether aggregation labels remain
+  ansible.builtin.set_fact:
+    _olm_labels_clear: "{{ r_unsafe_labels.stdout | trim | length == 0 }}"
+
+- name: Remove admin and edit aggregation labels from SSP, COO, and RHACS ClusterRoles
+  kubernetes.core.k8s_json_patch:
+    api_version: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    name: "{{ item.split('\t')[0] }}"
+    patch:
+    - op: remove
+      path: "/metadata/labels/{{ item.split('\t')[1] | replace('/', '~1') }}"
+  loop: "{{ r_unsafe_labels.stdout_lines }}"
+  loop_control:
+    label: "{{ item.split('\t')[0] }}"
+  when: not (_olm_labels_clear | bool)
+
+- name: Wait before checking the labels again
+  ansible.builtin.pause:
+    seconds: 5
+  when: not (_olm_labels_clear | bool)

@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  role_name: ocp4_workload_olm_aggregation
+  author: Red Hat
+  description: |
+    Disable OLMv0 role aggregation (CVE-2026-133354) before operators
+    install, and clear leftover SSP, Cluster Observability, and RHACS
+    aggregation after they reconcile.
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+  - name: EL
+    versions:
+    - all
+  galaxy_tags:
+  - ocp
+  - openshift
+dependencies: []
